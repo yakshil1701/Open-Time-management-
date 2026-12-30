@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  /* Kiosk: navy, brass, and one color per punch type */
+  --color-lobby: #14263f;
+  --color-lobby-2: #1e3557;
+  --color-brass: #d1ab55;
+  --color-mist: #eef2f8;
+  --color-in: #34c084;
+  --color-out: #f2a93b;
+  --color-break: #76c0ea;
+
+  /* Office: soft paper behind frosted glass cards, ink, blue, and a purple "pen" for corrections */
+  --color-paper: #eceef2;
+  --color-ink: #1a2433;
+  --color-ink-2: #55606f;
+  --color-line: #dce1e9;
+  --color-pine: #1f4e8c;
+  --color-sage: #9dbbe0;
+  --color-pen: #7a2fb0;
+  --color-flag: #9a5a00;
+  --color-flag-bg: #fff2d6;
+  --color-alarm: #b9342b;
+}
+
+/* Surfaces: the washes behind the office screens and the frosted glass over them. */
+:root {
+  --wash-sage: rgb(178 202 236 / 0.55);
+  --wash-lilac: rgb(214 212 238 / 0.5);
+  --wash-sand: rgb(238 224 192 / 0.5);
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-pop: rgb(255 255 255 / 0.92);
+  --glass-pop-edge: rgb(255 255 255 / 0.9);
+  --shadow-tint: rgb(20 36 64 / 0.04);
+  --shadow-soft: rgb(20 36 64 / 0.12);
+  --shadow-lift: rgb(20 36 64 / 0.3);
+  --print-paper: #fff;
+  --print-line: #ccc;
+}
+
+html, body { overflow-x: clip; }
+
+/* Soft color washes behind the office screens, so the frosted cards have something to blur. */
+body {
+  background:
+    radial-gradient(55rem 38rem at 0% 0%, var(--wash-sage), transparent 65%),
+    radial-gradient(48rem 36rem at 100% 0%, var(--wash-lilac), transparent 65%),
+    radial-gradient(60rem 42rem at 70% 100%, var(--wash-sand), transparent 65%),
+    var(--color-paper);
+  background-attachment: fixed;
+  color: var(--color-ink);
+}
+
+/* A clock: small and faint in the corner on every page, so it doesn't distract (the kiosk covers it with its own
+   background). Decided by CSS alone: Next keeps pages we left hidden in the DOM, so a selector like :has() would depend on history. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/clock.svg) no-repeat right 2rem bottom 2rem / min(22vmax, 18rem);
+  opacity: 0.16;
+}
+
+/* Frosted glass: cards (glass) and things that open over the page (glass-pop, more opaque to stay readable). */
+@utility glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 1px 2px var(--shadow-tint), 0 10px 30px -8px var(--shadow-soft);
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+@utility glass-pop {
+  background: var(--glass-pop);
+  border: 1px solid var(--glass-pop-edge);
+  box-shadow: 0 24px 60px -12px var(--shadow-lift);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+@media print {
+  body { background: var(--print-paper); }
+  body::before { display: none; }
+  .glass, .glass-pop { background: var(--print-paper); border-color: var(--print-line); box-shadow: none; backdrop-filter: none; }
+}
+
+/* The weekly schedule prints on landscape paper. */
+@page schedule { size: landscape; margin: 10mm; }
+.schedule-page { page: schedule; }
+
+/* Punch confirmation: the time lands like a rubber stamp. */
+@keyframes stamp-in {
+  0% { opacity: 0; transform: rotate(-3deg) scale(1.25); }
+  100% { opacity: 1; transform: rotate(-3deg) scale(1); }
+}
+.stamp { animation: stamp-in 380ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.drain { transform-origin: left; animation: drain 5s linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp { animation: none; transform: rotate(-3deg); }
+  .drain { animation: none; }
+}
