@@ -1,0 +1,56 @@
+# Firebase App Hosting settings for the time clock. See docs/FIREBASE.md for the one-time setup
+# (buckets, secrets, Cloud Scheduler, Firestore backups). Values marked CHANGE ME are per project.
+
+runConfig:
+  minInstances: 0 # scales to zero when nobody is using it; the first request after a quiet spell takes a few seconds
+  maxInstances: 4
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 1024
+
+env:
+  - variable: DATABASE
+    value: firebase
+    availability: [RUNTIME]
+
+  # The address people use, exactly as registered for Google sign-in (no trailing slash).
+  # The App Hosting default address works, or your own domain.
+  - variable: APP_URL
+    value: https://CHANGE-ME.example.com # CHANGE ME
+    availability: [RUNTIME]
+
+  # Private buckets for kiosk photos and the daily tamper-check anchor (create them first, see docs/FIREBASE.md).
+  - variable: PHOTOS_BUCKET
+    value: CHANGE-ME-timeclock-photos # CHANGE ME
+    availability: [RUNTIME]
+  - variable: ANCHOR_BUCKET
+    value: CHANGE-ME-timeclock-anchors # CHANGE ME
+    availability: [RUNTIME]
+
+  # Secrets live in Cloud Secret Manager, never in this file:
+  #   firebase apphosting:secrets:set timeclock-pin-pepper
+  # PIN_PEPPER: 64 random hex characters. Without it no PIN works, so keep a copy somewhere safe.
+  - variable: PIN_PEPPER
+    secret: timeclock-pin-pepper
+    availability: [RUNTIME]
+  # JOBS_SECRET: what Cloud Scheduler sends to /api/jobs (at least 32 random characters).
+  - variable: JOBS_SECRET
+    secret: timeclock-jobs-secret
+    availability: [RUNTIME]
+
+  # Google sign-in (OAuth client of type "Web application"). The client id is public; the client secret lives in
+  # Secret Manager as timeclock-google-client-secret (this line names the secret, never its value).
+  - variable: GOOGLE_CLIENT_ID
+    value: CHANGE-ME.apps.googleusercontent.com # CHANGE ME
+    availability: [RUNTIME]
+  - variable: GOOGLE_CLIENT_SECRET
+    secret: timeclock-google-client-secret
+    availability: [RUNTIME]
+
+  # Text messages through Twilio are off. To turn them on, set these three secrets and uncomment:
+  # - variable: TWILIO_ACCOUNT_SID
+  #   secret: timeclock-twilio-sid
+  # - variable: TWILIO_AUTH_TOKEN
+  #   secret: timeclock-twilio-token
+  # - variable: TWILIO_FROM
+  #   value: "+15550100000"
